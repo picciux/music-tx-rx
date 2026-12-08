@@ -4,7 +4,7 @@ ROLE=rx
 
 # Nome fisso ALSA dell'uscita (es. hw:Headphones per il jack integrato)
 # Usa:
-#   $ arecord -l
+#   $ aplay -l
 # per elencare (usa il nome invece del numero).
 # N.B.: potrebbe essere necessario dtparam=audio=on per abilitare uscita audio e
 # audio_pwm_mode=2 in config.txt per eliminare il fruscio dall'uscita mini-jack.
