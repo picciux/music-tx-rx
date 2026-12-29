@@ -22,7 +22,7 @@ cleanup() {
     kill $(jobs -p) 2>/dev/null
     wait
 }
-trap cleanup SIGTERM SIGINT
+trap 'cleanup; exit 0' SIGTERM SIGINT
 
 case "$ROLE" in
     tx|TX)
@@ -41,7 +41,17 @@ case "$ROLE" in
             exit 1
         fi
 
-        wait $JACK_PID
+        # Supervisione: collega gli ingressi agli slave man mano che compaiono
+        while kill -0 "$JACK_PID" 2>/dev/null; do
+            for p in $(/usr/bin/jack_lsp 2>/dev/null | grep ':to_slave_'); do
+                /usr/bin/jack_connect "system:capture_${p##*_}" "$p" 2>/dev/null
+            done
+            sleep 3 &
+            wait $!
+        done
+        echo "ERRORE: jackd terminato" >&2
+        cleanup
+        exit 1
         ;;
 
     rx|RX)
